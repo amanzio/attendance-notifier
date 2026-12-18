@@ -34,6 +34,9 @@
   </button>
   <section id="agenda">
     <h1>Mon horaire</h1>
+    @if (!trainer()) {
+      <app-participation-history />
+    }
     <div class="actions">
       <button
         class="button button--secondary"
@@ -110,6 +113,12 @@
                 Annuler la séance
               </button>
             </form>
+          } @else {
+            <app-participation
+              [sessionId]="course.id"
+              [deadline]="course.declaration_deadline || course.starts_at"
+              [requiredOnSite]="course.on_site_required"
+            />
           }
         }
       </article>

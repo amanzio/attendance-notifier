@@ -1,3 +1,7 @@
+import {
+  ParticipationEditor,
+  ParticipationHistory,
+} from '../participation/participation';
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -20,7 +24,7 @@ interface SchedulePage {
 }
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, ParticipationEditor, ParticipationHistory],
   templateUrl: './schedule.html',
   styles: `
     :host {

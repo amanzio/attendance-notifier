@@ -11,13 +11,15 @@ from app.db.session import session_factory
 from app.models.foundation import CourseSession, Enrollment, User
 
 
-def demo_user(db, role, email, name, password):
+def demo_user(db, role, email, name, password, *, existing_only=False):
     key = uuid5(NAMESPACE_URL, "attendance-demo/" + email)
     existing = db.scalar(select(User).where(User.email == email))
     if existing:
         if existing.id != key or existing.role != role:
             raise RuntimeError("Compte préexistant hors démonstration. Import annulé.")
         return existing
+    if existing_only:
+        raise SystemExit("Initialisez les comptes avec python -m app.demo avant --next-week.")
     hasher = Argon2id(salt=urandom(16), length=32, iterations=3, lanes=1, memory_cost=65536)
     user = User(
         id=key,
@@ -32,13 +34,19 @@ def demo_user(db, role, email, name, password):
     return user
 
 
-def seed(db):
-    trainer = demo_user(db, "trainer", "formateur@example.com", "Camille", "Formateur123")
-    student = demo_user(db, "student", "etudiant@example.com", "Alex", "Etudiant123")
+def seed(db, *, next_week=False):
+    trainer = demo_user(
+        db, "trainer", "formateur@example.com", "Camille", "Formateur123", existing_only=next_week
+    )
+    student = demo_user(
+        db, "student", "etudiant@example.com", "Alex", "Etudiant123", existing_only=next_week
+    )
     today = datetime.now(UTC)
     monday = (today - timedelta(days=today.weekday())).replace(
         hour=9, minute=0, second=0, microsecond=0
     )
+    if next_week:
+        monday += timedelta(days=7)
     subjects = [
         "Développement Web",
         "Bases de données",
@@ -47,7 +55,8 @@ def seed(db):
         "Atelier Python",
     ]
     for day, title in enumerate(subjects):
-        key = uuid5(NAMESPACE_URL, f"attendance-demo/course/{day}")
+        slot = f"{monday.date()}/{day}" if next_week else str(day)
+        key = uuid5(NAMESPACE_URL, f"attendance-demo/course/{slot}")
         start = monday + timedelta(days=day)
         course = db.get(CourseSession, key)
         if course is None:
@@ -70,5 +79,10 @@ def seed(db):
 
 
 if __name__ == "__main__":
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser()
+    parser.add_argument("--next-week", action="store_true", help="Préparer la semaine prochaine")
+    args = parser.parse_args()
     with session_factory().begin() as db:
-        seed(db)
+        seed(db, next_week=args.next_week)
