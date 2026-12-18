@@ -77,14 +77,47 @@ export class Schedule {
     date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
     return date;
   }
+  readonly connected = signal(false);
   constructor() {
-    this.http
-      .get<{ role: string }>('/api/auth/me')
-      .subscribe({
-        next: (account) => this.trainer.set(account.role === 'trainer'),
-        error: (err) => this.fail(err),
-      });
+    this.http.get<{ role: string }>('/api/auth/me').subscribe({
+      next: (account) => this.openAgenda(account.role),
+      error: (err) => this.fail(err),
+    });
+  }
+  private openAgenda(role: string) {
+    this.trainer.set(role === 'trainer');
+    this.connected.set(true);
+    this.start.set(this.weekStart());
     this.load();
+  }
+  login(email: string, password: string) {
+    this.busy.set(true);
+    this.http
+      .post<{ role: string }>('/api/auth/login', { email, password })
+      .subscribe({
+        next: (account) => this.openAgenda(account.role),
+        error: (err) => {
+          this.fail(err);
+          if (err.status === 401) this.message.set('Identifiants incorrects.');
+        },
+      });
+  }
+  logout() {
+    this.busy.set(true);
+    this.http.post('/api/auth/logout', null).subscribe({
+      next: () => {
+        this.resetSession();
+        this.message.set('');
+      },
+      error: (err) => this.fail(err),
+    });
+  }
+  private resetSession() {
+    this.connected.set(false);
+    this.trainer.set(false);
+    this.courses.set([]);
+    this.next.set(null);
+    this.busy.set(false);
   }
   move(days: number) {
     const date = new Date(this.start());
@@ -149,6 +182,7 @@ export class Schedule {
     });
   }
   private fail(error: HttpErrorResponse) {
+    if (error.status === 401) this.resetSession();
     this.busy.set(false);
     this.message.set(
       error.status === 401

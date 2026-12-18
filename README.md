@@ -69,7 +69,20 @@ Depuis la racine, exécuter la migration puis démarrer les deux serveurs dans d
 
 [Agenda](http://127.0.0.1:4200) · [Swagger](http://127.0.0.1:8000/docs) · [Santé](http://127.0.0.1:8000/api/health)
 
-L’agenda requiert une session authentifiée et des séances attribuées ou inscrites. La migration crée les tables vides.
+### Démonstration locale
+
+Après la migration, depuis la racine, sur la base de développement uniquement :
+
+```bash
+uv run --directory backend --locked python -m app.demo
+```
+
+La commande crée cinq séances du lundi au vendredi de la semaine du premier lancement et inscrit l’étudiant aux cinq. Une relance conserve les séances et les comptes existants de la démonstration.
+
+| Profil | E-mail | Mot de passe fictif |
+| --- | --- | --- |
+| Formateur | formateur@example.com | Formateur123 |
+| Étudiant | etudiant@example.com | Etudiant123 |
 
 ## Exécuter les tests
 
