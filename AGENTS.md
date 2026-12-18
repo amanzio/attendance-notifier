@@ -28,3 +28,13 @@ Educational four-developer project. Read the assigned mission and only the relev
 
 ## Instruction inheritance
 Read the nested `backend/AGENTS.md`, `frontend/AGENTS.md` and `tests/AGENTS.md` for the relevant scope. The root secret rules apply everywhere and cannot be weakened by subordinate documents.
+
+## Short exercise workflow (all lots)
+Prioritize KISS, YAGNI and the existing foundation over optional quality work.
+Read only necessary files and skills. No additional audits, unrelated refactors,
+unnecessary external research, infrastructure, subagents or unsolicited docs.
+Proceed autonomously for routine actions. Run only essential targeted tests
+and one final integration check. Avoid repeating completed checks, exhaustive
+or performance suites, temporary PostgreSQL clusters and rollback tests.
+Preserve existing tests. Stop once the requested features work.
+Security, secret handling and authorization rules always apply.
