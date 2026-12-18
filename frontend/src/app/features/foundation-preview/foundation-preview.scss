@@ -1,0 +1,349 @@
+.preview {
+  display: grid;
+  max-width: 70rem;
+  gap: 1.75rem;
+  margin-inline: auto;
+}
+
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(24rem, 1.35fr);
+  align-items: start;
+  gap: 1.15rem 1.5rem;
+}
+
+.heading {
+  grid-area: 1 / 1;
+}
+
+.heading .agenda-date {
+  color: var(--text);
+  font-weight: 650;
+}
+
+h1 {
+  position: relative;
+  margin: 0.45rem 0 1.1rem;
+  padding-bottom: 0.7rem;
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 3.8vw, 3.65rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+h1::before,
+h1::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 1.25rem;
+  width: 5.25rem;
+  transform: rotate(-8deg);
+  border-bottom: 2px solid var(--accent);
+  border-radius: 45%;
+  content: '';
+}
+
+h1::after {
+  inset-block-end: -0.23rem;
+  inset-inline-start: 2.45rem;
+  width: 3.5rem;
+}
+
+.heading p,
+.course p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline::before {
+  position: absolute;
+  inset: 2.25rem auto 2.25rem 0.35rem;
+  width: 1px;
+  background: var(--line);
+  content: '';
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding-inline-start: 5.3rem;
+}
+
+.timeline-item::before {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--accent-text);
+  border-radius: 50%;
+  background: var(--canvas);
+  content: '';
+}
+
+.timeline-item.featured::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.time {
+  position: absolute;
+  inset-inline-start: 1.15rem;
+  display: grid;
+  min-width: 3.25rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.featured .time {
+  background: var(--surface-accent);
+  color: var(--accent-text);
+}
+
+.time-separator {
+  display: none;
+}
+
+.course {
+  display: grid;
+  min-height: 4rem;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-inline-start: 4px solid var(--line);
+}
+
+.course.on_site {
+  border-inline-start-color: var(--green-line);
+}
+
+.course.remote {
+  border-inline-start-color: var(--blue-line);
+}
+
+.featured .course {
+  border-color: var(--accent);
+  background: var(--surface-accent);
+}
+
+.course-mark {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  border-radius: 0.45rem;
+  background: var(--neutral-bg);
+  font-weight: 700;
+}
+
+.course h2 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.context {
+  display: grid;
+  grid-area: 1 / 2;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.note,
+.month,
+.gallery {
+  padding: 1rem;
+}
+
+.note {
+  background: var(--note);
+  background-image: repeating-linear-gradient(
+    transparent 0 22px,
+    color-mix(in srgb, var(--amber-text) 8%, transparent) 22px 23px
+  );
+}
+
+.note h2,
+.gallery h2 {
+  margin: 0 0 0.65rem;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+}
+
+.note ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note li {
+  padding-block: 0.2rem;
+  font-size: 0.875rem;
+}
+
+.note li span {
+  display: inline-block;
+  min-width: 1.2rem;
+  color: var(--amber-text);
+}
+
+.month table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0.125rem;
+  text-align: center;
+  font-size: 0.77rem;
+}
+
+.month caption {
+  padding-block-end: 0.35rem;
+  font-weight: 800;
+}
+
+.month th {
+  color: var(--muted);
+}
+
+.month td {
+  height: 1.2rem;
+}
+
+.selected-day {
+  display: inline-grid;
+  min-width: 1.55rem;
+  min-height: 1.55rem;
+  place-items: center;
+  border-radius: 0.35rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.gallery {
+  grid-column: 1 / -1;
+  scroll-margin-block: 1rem 5rem;
+}
+
+.examples,
+.example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.example-controls {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+@media (max-width: 1120px) {
+  .agenda {
+    grid-template-columns: minmax(12rem, 0.75fr) minmax(20rem, 1.25fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heading,
+  .context {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .agenda {
+    gap: 0.9rem;
+  }
+
+  .heading {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .heading h1 {
+    order: -1;
+    margin: 0 0 0.4rem;
+    padding: 0;
+    font-size: 2.1rem;
+  }
+
+  .heading h1 br,
+  .heading h1::before,
+  .heading h1::after {
+    display: none;
+  }
+
+  .heading .agenda-date {
+    margin: 0.45rem 0 0.3rem;
+    padding: 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .timeline::before,
+  .timeline-item::before,
+  .course-mark {
+    display: none;
+  }
+
+  .timeline-item {
+    padding: 0;
+  }
+
+  .course {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 0.5rem;
+    padding: 0.65rem 0.7rem;
+  }
+
+  .course .time {
+    position: static;
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.3rem;
+    padding: 0;
+    background: none;
+    font-size: 0.75rem;
+  }
+
+  .time-separator {
+    display: inline;
+  }
+
+  .course h2 {
+    font-size: 0.925rem;
+  }
+
+  .course p {
+    font-size: 0.75rem;
+  }
+
+  .context {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+}

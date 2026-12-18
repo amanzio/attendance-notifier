@@ -1,139 +1,130 @@
-[![Python](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![uv](https://img.shields.io/badge/uv-261230?logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)](https://angular.dev)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
-[![License](https://img.shields.io/github/license/amanzio/attendance-notifier)](LICENSE)
-[![Coverage](https://img.shields.io/codecov/c/github/amanzio/attendance-notifier)](https://codecov.io/gh/amanzio/attendance-notifier)
+# attandance-notifer
 
-# Attendance Notifier
+Exercice à quatre développeurs pour coordonner les séances et les déclarations de participation.
 
-> A full-stack application for viewing class schedules and reporting attendance or absences remotely, built with FastAPI, Angular, and PostgreSQL.
+## 1. Prérequis
 
----
+- Git, Make, Python **3.12** et [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- Node.js **24.15+ dans la branche 24** recommandé, avec npm fourni. Angular 22 accepte aussi Node **22.22.3+** dans la branche 22 ou **26.x**. [Matrice Angular](https://angular.dev/reference/versions)
+- PostgreSQL **18** pour la base locale.
 
-## Overview
-
-**Attendance Notifier** is a web application that allows students and staff to:
-
-- **View class schedules** in an easy-to-navigate interface
-- **Report absences** for specific classes or periods
-- **Confirm attendance** remotely or in person
-- **Track attendance history** over time
-
-This project was developed as part of the **Builder AI program** at **Technofutur TIC** and serves as a demonstration of modern full-stack development practices.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Python 3.12, FastAPI |
-| **Frontend** | Angular |
-| **Database** | PostgreSQL |
-| **Package Manager** | uv |
-| **Linting** | Ruff |
-| **CI/CD** | Codecov |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12+
-- Node.js & npm
-- PostgreSQL
-
-### Installation
+## 2. Cloner le dépôt
 
 ```bash
-# Clone the repository
 git clone https://github.com/amanzio/attendance-notifier.git
 cd attendance-notifier
+git switch --track origin/codex/lot-0-foundation
 ```
 
-### Backend Setup
+Utiliser la branche du LOT 0 pendant la revue. Après son intégration, partir de la branche commune indiquée par l’équipe.
+
+## 3. Installer les dépendances
 
 ```bash
-# Install dependencies with uv
-uv sync
-
-# Run the development server
-uv run fastapi dev
+cd backend
+uv python install 3.12
+cd ..
+make install
 ```
 
-### Frontend Setup
+`make install` utilise `backend/uv.lock` et `frontend/package-lock.json`. Exécuter toutes les commandes `make` depuis la racine.
+
+## 4. Installer et démarrer PostgreSQL
+
+Sur Debian ou Ubuntu, avec PostgreSQL 18 disponible dans les dépôts de la distribution ou [du projet PostgreSQL](https://www.postgresql.org/download/linux/) :
 
 ```bash
-cd frontend
-npm install
-npm run start
+sudo apt install postgresql-18
+sudo systemctl start postgresql
+pg_isready -h 127.0.0.1 -p 5432
 ```
 
-### Database
-
-Create a PostgreSQL database and configure the connection string in your \`.env\` file:
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/attendance_db
-```
-
----
-
-## Project Structure
-
-```text
-attendance-notifier/
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── models/
-│   │   └── routers/
-│   └── pyproject.toml
-├── frontend/
-│   └── src/
-└── README.md
-```
-
----
-
-## API Documentation
-
-Once the backend is running, interactive API docs are available at:
-
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Code Quality
-
-This project uses **Ruff** for linting and formatting:
+Sur macOS avec [Homebrew](https://formulae.brew.sh/formula/postgresql%4018) :
 
 ```bash
-uv run ruff check .
-uv run ruff format .
+brew install postgresql@18
+brew services start postgresql@18
+"$(brew --prefix postgresql@18)/bin/pg_isready" -h 127.0.0.1 -p 5432
 ```
 
----
+## 5. Créer la base et le rôle
 
-## License
+Ouvrir une session d’administration locale avec `sudo -u postgres psql -d postgres` sous Linux ou `"$(brew --prefix postgresql@18)/bin/psql" -d postgres` sur macOS. Dans `psql`, exécuter :
 
-This project is licensed under the terms of the license specified in the [LICENSE](LICENSE) file.
+```sql
+CREATE ROLE attendance_app LOGIN;
+\password attendance_app
+CREATE DATABASE attendance_notifier_dev OWNER attendance_app;
+\q
+```
 
----
+`\password` demande le mot de passe sans l’afficher. Cette création se fait une fois par installation locale.
 
-## Acknowledgments
+## 6. Configurer l’environnement
 
-- Built as part of the **Builder AI bootcamp** at **Technofutur TIC**
+```bash
+test -e backend/.env || cp backend/.env.example backend/.env
+```
+
+Dans `backend/.env`, utiliser le format ci-dessous et remplacer le mot de passe fictif par celui saisi dans `psql`. Encoder les caractères réservés du mot de passe pour une URL.
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://attendance_app:EXEMPLE_A_REMPLACER@127.0.0.1:5432/attendance_notifier_dev
+```
+
+Le backend et Alembic chargent ce fichier automatiquement. Une variable `DATABASE_URL` déjà définie dans le processus est prioritaire. Git ignore `backend/.env`.
+
+## 7. Appliquer les migrations
+
+```bash
+make migrate
+```
+
+Le socle configure Alembic. La révision 0001_foundation crée les sept tables partagées.
+
+## 8. Démarrer l’application
+
+```bash
+make dev-back   # Terminal 1
+make dev-front  # Terminal 2
+```
+
+- [Application Angular](http://127.0.0.1:4200)
+- [Swagger](http://127.0.0.1:8000/docs)
+- [Santé de l’API](http://127.0.0.1:8000/api/health)
+
+Angular transmet les requêtes `/api/**` au backend en local.
+
+## 9. Exécuter les tests
+
+```bash
+make test-back
+make test-front
+```
+
+Les tests backend utilisent des données fictives. Pour un futur test de persistance, créer une base isolée. Le test frontend du thème est exécuté par `make test-front`, `make test` et `make check`. Son échec est non bloquant pour la revue de cet exercice et reste visible.
+
+## 10. Commandes Make
+
+| Commande | Effet |
+| --- | --- |
+| `make help` | Afficher les commandes |
+| `make install`, `make install-back`, `make install-front` | Installer depuis les verrous |
+| `make lock` | Mettre à jour volontairement les verrous |
+| `make migrate` | Appliquer les migrations présentes |
+| `make dev-back`, `make dev-front` | Démarrer les serveurs locaux |
+| `make test`, `make test-back`, `make test-front` | Exécuter les suites |
+| `make lint`, `make format` | Vérifier le Python avec Ruff ou formater les sources |
+| `make build`, `make check` | Compiler Angular ou lancer les contrôles complets |
+| `make reminders` | Consulter la mission des rappels, prévue au LOT 4 |
+
+## 11. Travailler par lots
+
+Créer une branche par lot et utiliser des commits Conventional Commits en anglais. Faire relire la pull request avant intégration. Consulter les [consignes agents](AGENTS.md), les [lots](docs/DEVELOPMENT-LOTS.md) et les [contrats validés du LOT 0](docs/CONTRACTS-LOT-00.md). Coordonner les changements de schéma et de contrat avant le développement parallèle.
+
+## 12. Problèmes courants
+
+- **PostgreSQL inaccessible** — vérifier le service et le port avec `pg_isready -h 127.0.0.1 -p 5432`.
+- **Connexion refusée pour le rôle** — vérifier le propriétaire de la base, le mot de passe et son encodage dans l’URL. Si un ancien `DATABASE_URL` masque le fichier local, le retirer du shell avec `unset DATABASE_URL`.
+- **Installation verrouillée en échec** — vérifier les versions de Python et de Node, la présence des deux verrous et leur correspondance avec les manifestes. Garder la résolution des dépendances dans une mise à jour dédiée.
+- **Port 4200 ou 8000 occupé** — libérer le port avant de relancer `make dev-front` ou `make dev-back`. Le proxy Angular cible le port 8000.
