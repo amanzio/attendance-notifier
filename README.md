@@ -1,139 +1,48 @@
-[![Python](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![uv](https://img.shields.io/badge/uv-261230?logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)](https://angular.dev)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
-[![License](https://img.shields.io/github/license/amanzio/attendance-notifier)](LICENSE)
-[![Coverage](https://img.shields.io/codecov/c/github/amanzio/attendance-notifier)](https://codecov.io/gh/amanzio/attendance-notifier)
+# attandance-notifer
 
-# Attendance Notifier
+Application pédagogique de gestion des cours et des déclarations de participation (présentiel, distanciel, absence), réalisée à quatre avec des agents de développement.
 
-> A full-stack application for viewing class schedules and reporting attendance or absences remotely, built with FastAPI, Angular, and PostgreSQL.
+> **Nommage :** « attandance-notifer » est le nom d'application fourni par l'équipe. Le dépôt GitHub existant est `amanzio/attendance-notifier`. La maquette approuvée portait initialement le nom « CoursSync » : seule son identité visuelle est conservée.
 
----
+## Stack
+Python / FastAPI / Pydantic / SQLAlchemy 2 / Alembic / PostgreSQL / uv / Ruff / Pytest ; Angular CLI / TypeScript / Signals / SCSS. **Pas de Docker ni GitHub Actions.**
 
-## Overview
+## Documentation
+- `AGENTS.md` : consignes communes et protection des secrets.
+- `docs/PROJECT.md`, `docs/USER-STORIES.md`, `docs/BUSINESS-RULES.md` : métier.
+- `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT-LOTS.md`, `docs/DEFINITION-OF-DONE.md` : technique et organisation.
+- `docs/design/DESIGN.md`, `docs/design/mockup.png` : identité visuelle validée.
+- `docs/SKILLS.md` : skills sélectionnés.
+- `docs/missions/` : missions par lot.
 
-**Attendance Notifier** is a web application that allows students and staff to:
+## Démarrer le socle
 
-- **View class schedules** in an easy-to-navigate interface
-- **Report absences** for specific classes or periods
-- **Confirm attendance** remotely or in person
-- **Track attendance history** over time
-
-This project was developed as part of the **Builder AI program** at **Technofutur TIC** and serves as a demonstration of modern full-stack development practices.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Python 3.12, FastAPI |
-| **Frontend** | Angular |
-| **Database** | PostgreSQL |
-| **Package Manager** | uv |
-| **Linting** | Ruff |
-| **CI/CD** | Codecov |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12+
-- Node.js & npm
-- PostgreSQL
-
-### Installation
+Prérequis : Python **3.12** via uv, PostgreSQL **18**, Node.js compatible Angular 22 (versions **22.22.3+** de la branche 22, **24.15+** de la branche 24 ou **26.x**), npm et Make. PostgreSQL et les deux serveurs tournent en local.
 
 ```bash
-# Clone the repository
-git clone https://github.com/amanzio/attendance-notifier.git
-cd attendance-notifier
+make lock       # Génération initiale des verrous, puis lors de mises à jour intentionnelles
+make install   # Installation depuis les deux verrous
+make dev-back  # Terminal 1, http://127.0.0.1:8000
+make dev-front # Terminal 2, http://127.0.0.1:4200
 ```
 
-### Backend Setup
+L’API de santé est `GET /api/health`. L’interface d’aperçu utilise des données fictives. Angular transmet localement `/api/**` au backend.
+
+## Configurer PostgreSQL
+
+Avec votre compte PostgreSQL d’administration local, créez un rôle applicatif de connexion et une base dédiée possédée par ce rôle, par exemple `attendance_notifier_dev`. Définissez son mot de passe depuis `psql` avec `\password attendance_app`. Provisionnez manuellement la variable de processus `DATABASE_URL` selon [backend/.env.example](backend/.env.example). Encodez les caractères réservés dans le nom ou le mot de passe selon la syntaxe des URL. Le serveur lit la variable via le processus et l’API de santé démarre aussi sans base.
 
 ```bash
-# Install dependencies with uv
-uv sync
-
-# Run the development server
-uv run fastapi dev
+make migrate  # Applique les révisions d’Alembic présentes
+make test     # Pytest et Angular CLI/Vitest
+make lint     # Ruff
+make format   # Ruff et Prettier
+make build    # Build de production et compilation des templates Angular
+make check    # Lint, tests, build et vérification du format
 ```
 
-### Frontend Setup
+Les smoke tests utilisent des entrées fictives. Pour les futurs tests de migrations et de données, provisionnez une base de test distincte et configurez seulement la commande de test pour cette base. Les migrations métier attendent l’approbation du modèle.
 
-```bash
-cd frontend
-npm install
-npm run start
-```
+## Collaboration
 
-### Database
-
-Create a PostgreSQL database and configure the connection string in your \`.env\` file:
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/attendance_db
-```
-
----
-
-## Project Structure
-
-```text
-attendance-notifier/
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── models/
-│   │   └── routers/
-│   └── pyproject.toml
-├── frontend/
-│   └── src/
-└── README.md
-```
-
----
-
-## API Documentation
-
-Once the backend is running, interactive API docs are available at:
-
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Code Quality
-
-This project uses **Ruff** for linting and formatting:
-
-```bash
-uv run ruff check .
-uv run ruff format .
-```
-
----
-
-## License
-
-This project is licensed under the terms of the license specified in the [LICENSE](LICENSE) file.
-
----
-
-## Acknowledgments
-
-- Built as part of the **Builder AI bootcamp** at **Technofutur TIC**
+Une branche par lot et une revue avant intégration. Le [projet](docs/PROJECT.md), les [règles métier](docs/BUSINESS-RULES.md) et les [lots](docs/DEVELOPMENT-LOTS.md) définissent le périmètre. La [proposition de contrats du LOT 0](docs/CONTRACTS-LOT-00.md) est le support du premier contrôle humain. La [référence visuelle](docs/design/DESIGN.md) guide le second.
