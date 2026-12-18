@@ -1,6 +1,7 @@
 :root {
   color-scheme: light;
-  --canvas: #faf7f2;
+  --canvas: #f9f6f1;
+  --paper-glow: #efe7da;
   --surface: #fffdfa;
   --sidebar: #f3efe9;
   --surface-accent: #eee8ff;
@@ -32,6 +33,7 @@
 @mixin dark-theme {
   color-scheme: dark;
   --canvas: #191925;
+  --paper-glow: #262740;
   --surface: #232334;
   --sidebar: #1e1e2d;
   --surface-accent: #332b52;

@@ -1,7 +1,7 @@
 .shell {
   display: grid;
   min-height: 100dvh;
-  grid-template: auto 1fr / 14rem minmax(0, 1fr);
+  grid-template: auto 1fr / 12rem minmax(0, 1fr);
 }
 
 .topbar {
@@ -100,9 +100,19 @@
   color: var(--accent-text);
 }
 
+.navigation a[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .content {
   min-width: 0;
-  padding: clamp(1.25rem, 3.5vw, 3.25rem);
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  background: radial-gradient(
+    ellipse at 92% 10%,
+    var(--paper-glow),
+    transparent 58%
+  );
 }
 
 @media (max-width: 760px) {

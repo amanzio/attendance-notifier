@@ -13,17 +13,29 @@
       [attr.aria-pressed]="theme.current() === 'dark'"
       (click)="theme.toggle()"
     >
-      <span [class.active]="theme.current() === 'light'" aria-hidden="true">☀</span>
-      <span [class.active]="theme.current() === 'dark'" aria-hidden="true">☾</span>
+      <span [class.active]="theme.current() === 'light'" aria-hidden="true"
+        >☀</span
+      >
+      <span [class.active]="theme.current() === 'dark'" aria-hidden="true"
+        >☾</span
+      >
     </button>
   </header>
 
   <nav class="navigation" aria-label="Navigation principale">
-    <a routerLink="/" fragment="agenda">
+    <a
+      routerLink="/"
+      fragment="agenda"
+      [attr.aria-current]="fragment() !== 'composants' ? 'location' : null"
+    >
       <span aria-hidden="true">▦</span>
       Agenda
     </a>
-    <a routerLink="/" fragment="composants">
+    <a
+      routerLink="/"
+      fragment="composants"
+      [attr.aria-current]="fragment() === 'composants' ? 'location' : null"
+    >
       <span aria-hidden="true">☷</span>
       Composants
     </a>

@@ -9,9 +9,7 @@ def test_health_without_database(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
     async def request_health():
-        async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        ) as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             return await client.get("/api/health")
 
     response = asyncio.run(request_health())

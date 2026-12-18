@@ -1,8 +1,8 @@
-# Proposition de modèle et de contrats du LOT 0
+# Modèle et contrats du LOT 0
 
-Document de revue pour le **point de contrôle 1**. Le modèle, les contrats et les décisions ci-dessous restent soumis à l’accord de l’équipe. Les règles de référence sont dans [BUSINESS-RULES.md](BUSINESS-RULES.md) et les priorités dans [USER-STORIES.md](USER-STORIES.md).
+Document de revue pour le **point de contrôle 1**. Modèle, contrats et propositions métier validés au LOT 0. Les règles de référence sont dans [BUSINESS-RULES.md](BUSINESS-RULES.md) et les priorités dans [USER-STORIES.md](USER-STORIES.md).
 
-## Modèle PostgreSQL proposé
+## Modèle PostgreSQL
 
 Identifiants UUID opaques. Dates en `timestamptz`, transmises en ISO 8601 avec décalage. Tous les champs ci-dessous sont requis, sauf ceux indiqués facultatifs.
 
@@ -18,12 +18,12 @@ Identifiants UUID opaques. Dates en `timestamptz`, transmises en ISO 8601 avec d
 
 L’annulation conserve la séance et ses relations. Le provisionnement des comptes, séances et inscriptions est réalisé localement pour l’exercice. La suppression en cascade n’est pas nécessaire au MVP. Les requêtes d’accès prévoient un index sur `Enrollment(student_id, session_id)` et sur `CourseSession(trainer_id, starts_at)`.
 
-## DTO et conventions HTTP proposés
+## DTO et conventions HTTP
 
 Préfixe `/api`, JSON en `snake_case`. Champs facultatifs en lecture représentés par `null`. Un `PATCH` conserve les champs omis et efface les champs facultatifs envoyés à `null`. Les listes bornées ont `limit` (1–100, défaut 50), `offset` (défaut 0) et la réponse `{items, next_offset}`, avec tri total et identifiant en départage. Le relevé du formateur contient au plus le groupe de la séance pour l’exercice.
 
 - `Account` contient `id, email, first_name, last_name, role`. `StudentSummary` contient `id, first_name, last_name`.
-- `Session` contient `id, title, starts_at, ends_at, trainer, location, status, mode, on_site_required, declaration_deadline, meeting_url, mode_confirmed_at`. `trainer` expose seulement `id, first_name, last_name`. `meeting_url` accepte HTTPS uniquement et reste filtré par accès à la séance.
+- `Session` contient `id, title, starts_at, ends_at, trainer, location, status, mode, on_site_required, on_site_threshold_percent, declaration_deadline, meeting_url, mode_confirmed_at`. `trainer` expose seulement `id, first_name, last_name`. `meeting_url` accepte HTTPS uniquement et reste filtré par accès à la séance.
 - `Participation` contient `choice, absence_reason, updated_at`. `ParticipationInput` contient `choice` et éventuellement `absence_reason`. Chaîne vide ou uniquement composée d’espaces traitée comme `null`. Le `PUT` remplace la déclaration et peut être répété, y compris si la réponse précédente s’est perdue. Après échéance, une mutation de l’étudiant reste refusée.
 - `Roster` contient `students[{student, participation, needs_review}]` et `statistics{on_site, remote, absent, undeclared, remote_response_rate_percent, overall_on_site_rate_percent, has_mode_responses, on_site_threshold_percent, below_threshold}`. Un étudiant sans déclaration a `participation: null`.
 - `Notification` contient `id, session_id, kind, created_at, read_at, mode`. L’interface compose son libellé à partir du type et du mode annoncé. `EffectiveAttendanceInput` contient `choice`. `EffectiveAttendance` ajoute `recorded_at`.
@@ -45,11 +45,11 @@ Préfixe `/api`, JSON en `snake_case`. Champs facultatifs en lecture représent�
 
 Les erreurs métier fournissent `{detail: {code, message}}` avec `code` stable. 401 sans identité, 403 pour une action interdite au rôle, 404 hors du périmètre objet, 422 pour une entrée invalide (détails de validation sans valeur sensible), 409 pour `declaration_closed`, `remote_disallowed`, `session_cancelled` ou `incompatible_mode`. Une déclaration ou une décision concurrente charge la séance dans sa transaction avant de revalider ses contraintes. La mise à jour et les notifications correspondantes valident ensemble, via le service de notification commun. Une répétition d’un état déjà enregistré ne crée pas de doublon.
 
-## Authentification proposée
+## Authentification
 
-Comptes précréés, sans inscription, administration ou récupération dans l’application. Connexion email/mot de passe et vérification Argon2id via une bibliothèque reconnue. Session opaque aléatoire et révocable, dont seul le digest est stocké. Cookie `HttpOnly`, `SameSite=Lax`, `Secure` sous HTTPS, chemin `/api`, durée proposée de 8 h. L’UI et l’API partagent une origine. Les mutations authentifiées vérifient le jeton XSRF avec cookie distinct lisible par Angular et en-tête correspondant; la connexion vérifie l’origine et exige JSON. Limiter les tentatives de connexion et retourner la même erreur pour un email absent et un mot de passe incorrect. Aucun endpoint ne restitue les hashes ou les motifs non autorisés.
+Comptes précréés, sans inscription, administration ou récupération dans l’application. Connexion email/mot de passe et vérification Argon2id via une bibliothèque reconnue. Session opaque aléatoire et révocable, dont seul le digest est stocké. Cookie `HttpOnly`, `SameSite=Lax`, `Secure` sous HTTPS, chemin `/api`, durée proposée de 8 h. L’UI et l’API partagent une origine. Les mutations authentifiées vérifient le jeton XSRF avec un cookie distinct de chemin /, lisible par Angular, et l’en-tête correspondant. La connexion vérifie l’origine et exige JSON. Limiter les tentatives de connexion et retourner la même erreur pour un email absent et un mot de passe incorrect. Aucun endpoint ne restitue les hashes ou les motifs non autorisés.
 
-## Décisions à faire valider
+## Décisions validées et questions ouvertes
 
 1. **Deux taux.** Distanciel parmi les répondants = `remote / (remote + on_site)`. Présentiel global = `on_site / (on_site + remote + undeclared)`. Les absences déclarées sont exclues par hypothèse. Si le dénominateur global est nul, proposer un taux `null` et aucune alerte. Si le dénominateur répondants est nul, proposer 0 % avec `has_mode_responses: false`. Comparer avant arrondi et déclencher l’alerte pour un taux strictement inférieur au seuil. Exemples au seuil 50 % : 2 présentiels, 1 distanciel, 2 non-déclarants, 1 absent → 33,33 % distanciel et 40 % présentiel, alerte. Un présentiel et un non-déclarant → 50 %, sans alerte. Tous absents → taux global indéterminé. Tous non-déclarants → 0 % global et alerte indicative. Toute décision reste manuelle.
 2. **Échéance.** Proposer le début de la séance si aucune échéance explicite n’est saisie, avec `now < deadline` pour l’étudiant, et borner une échéance explicite à l’heure de début. Confirmer que le formateur peut intervenir avant comme après, et que toute écriture est refusée après annulation. Confirmer si une déclaration initiale émise après échéance suit la même règle qu’une modification.

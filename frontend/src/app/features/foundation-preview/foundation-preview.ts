@@ -4,7 +4,8 @@ import { PreviewStatus, StatusBadge } from '../../shared/ui/status-badge';
 
 interface PreviewCourse {
   readonly title: string;
-  readonly time: string;
+  readonly startsAt: string;
+  readonly endsAt: string;
   readonly details: string;
   readonly mark: string;
   readonly status: PreviewStatus;
@@ -20,21 +21,24 @@ export class FoundationPreview {
   protected readonly courses: readonly PreviewCourse[] = [
     {
       title: 'Développement Web',
-      time: '08:30–10:00',
+      startsAt: '08:30',
+      endsAt: '10:00',
       details: 'Salle A102 · David Lefèvre',
       mark: '</>',
       status: 'on_site',
     },
     {
       title: 'Bases de données',
-      time: '10:15–11:45',
+      startsAt: '10:15',
+      endsAt: '11:45',
       details: 'À distance · Camille Leroy',
       mark: '▤',
       status: 'remote',
     },
     {
       title: 'Gestion de projet',
-      time: '13:30–15:00',
+      startsAt: '13:30',
+      endsAt: '15:00',
       details: 'Salle B204 · David Lefèvre',
       mark: '▥',
       status: 'undeclared',
@@ -42,7 +46,8 @@ export class FoundationPreview {
     },
     {
       title: 'Anglais professionnel',
-      time: '15:15–16:45',
+      startsAt: '15:15',
+      endsAt: '16:45',
       details: 'Salle B101 · Alice Lambert',
       mark: 'Aₓ',
       status: 'undeclared',
@@ -57,6 +62,11 @@ export class FoundationPreview {
     [27, 28, 29, 30, 31, null, null],
   ];
 
-  protected readonly statuses: readonly PreviewStatus[] = ['on_site', 'remote', 'absent', 'undeclared'];
+  protected readonly statuses: readonly PreviewStatus[] = [
+    'on_site',
+    'remote',
+    'absent',
+    'undeclared',
+  ];
   protected readonly exampleStatus = signal<PreviewStatus>('undeclared');
 }

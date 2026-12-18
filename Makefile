@@ -3,10 +3,11 @@
 
 help:
 	@printf '%s\n' 'make lock                         Résoudre les dépendances' \
-		'make install                      Installer depuis les verrous' \
+		'make install / install-back / install-front  Installer depuis les verrous' \
 		'make dev-back / make dev-front    Démarrer les serveurs locaux' \
 		'make migrate                      Appliquer les migrations PostgreSQL' \
-		'make test / lint / format         Vérifier et formater les sources' \
+		'make test / test-back / test-front  Exécuter les tests' \
+		'make lint / format                  Vérifier et formater les sources' \
 		'make build / check                Compiler ou tout vérifier'
 
 lock:
@@ -39,17 +40,17 @@ test-front:
 	cd frontend && npm test -- --watch=false
 
 lint:
-	cd backend && uv run --locked ruff check .
+	cd backend && uv run --locked ruff check . ../tests
 
 format:
-	cd backend && uv run --locked ruff format .
+	cd backend && uv run --locked ruff format . ../tests
 	cd frontend && npm run format
 
 build:
 	cd frontend && npm run build
 
 check: lint test build
-	cd backend && uv run --locked ruff format --check .
+	cd backend && uv run --locked ruff format --check . ../tests
 	cd frontend && npm run format:check
 
 # Réservé à US11, après implémentation explicite.

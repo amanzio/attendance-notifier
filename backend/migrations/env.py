@@ -4,6 +4,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings
 from app.db.session import Base, database_url
+from app.models import foundation  # noqa: F401
 
 target_metadata = Base.metadata
 

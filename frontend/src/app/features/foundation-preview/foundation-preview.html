@@ -1,17 +1,30 @@
 <div class="preview">
   <section id="agenda" class="agenda" aria-labelledby="agenda-title">
     <div class="heading">
-      <time datetime="2025-01-28">Mardi 28 janvier 2025</time>
-      <h1 id="agenda-title">Mon agenda<br />du jour</h1>
+      <p class="agenda-date">
+        <time datetime="2025-01-28">Mardi 28 janvier 2025</time>
+      </p>
+      <h1 id="agenda-title">
+        Mon agenda<br />
+        du jour
+      </h1>
       <p>Aperçu avec données fictives</p>
     </div>
 
     <ol class="timeline" aria-label="Séances d’exemple">
       @for (course of courses; track course.title) {
         <li class="timeline-item" [class.featured]="course.featured">
-          <span class="time">{{ course.time }}</span>
           <article class="card course" [class]="course.status">
-            <span class="course-mark" aria-hidden="true">{{ course.mark }}</span>
+            <span class="time">
+              <time [attr.datetime]="course.startsAt">{{
+                course.startsAt
+              }}</time>
+              <span class="time-separator" aria-hidden="true">–</span>
+              <time [attr.datetime]="course.endsAt">{{ course.endsAt }}</time>
+            </span>
+            <span class="course-mark" aria-hidden="true">{{
+              course.mark
+            }}</span>
             <div class="course-details">
               <h2>{{ course.title }}</h2>
               <p>{{ course.details }}</p>
@@ -21,45 +34,54 @@
         </li>
       }
     </ol>
-  </section>
 
-  <aside class="context" aria-label="Informations du jour">
-    <section class="card note" aria-labelledby="summary-title">
-      <h2 id="summary-title">Ma journée</h2>
-      <ul>
-        <li><span aria-hidden="true">▦</span> 4 séances à l’agenda</li>
-        <li><span aria-hidden="true">◷</span> 2 participations à déclarer</li>
-        <li><span aria-hidden="true">○</span> 1 séance à distance</li>
-      </ul>
-    </section>
-    <div class="card month">
-      <table>
-        <caption>Janvier 2025</caption>
-        <thead>
-          <tr>
-            @for (day of ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di']; track day) {
-              <th scope="col">{{ day }}</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (week of weeks; track $index) {
+    <aside class="context" aria-label="Informations du jour">
+      <section class="card note" aria-labelledby="summary-title">
+        <h2 id="summary-title">Ma journée</h2>
+        <ul>
+          <li><span aria-hidden="true">▦</span> 4 séances à l’agenda</li>
+          <li><span aria-hidden="true">◷</span> 2 participations à déclarer</li>
+          <li><span aria-hidden="true">○</span> 1 séance à distance</li>
+        </ul>
+      </section>
+      <div class="card month">
+        <table>
+          <caption>
+            Janvier 2025
+          </caption>
+          <thead>
             <tr>
-              @for (date of week; track $index) {
-                <td>
-                  @if (date === 28) {
-                    <strong class="selected-day" aria-label="28 janvier, jour affiché">28</strong>
-                  } @else {
-                    {{ date }}
-                  }
-                </td>
+              @for (
+                day of ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'];
+                track day
+              ) {
+                <th scope="col">{{ day }}</th>
               }
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </aside>
+          </thead>
+          <tbody>
+            @for (week of weeks; track $index) {
+              <tr>
+                @for (date of week; track $index) {
+                  <td>
+                    @if (date === 28) {
+                      <strong
+                        class="selected-day"
+                        aria-label="28 janvier, jour affiché"
+                        >28</strong
+                      >
+                    } @else {
+                      {{ date }}
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </aside>
+  </section>
 
   <section id="composants" class="card gallery" aria-labelledby="gallery-title">
     <h2 id="gallery-title">Composants de l’interface</h2>
@@ -81,7 +103,11 @@
         <button
           class="button"
           type="button"
-          (click)="exampleStatus.set(statuses[exampleChoice.selectedIndex] ?? 'undeclared')"
+          (click)="
+            exampleStatus.set(
+              statuses[exampleChoice.selectedIndex] ?? 'undeclared'
+            )
+          "
         >
           Afficher le badge
         </button>
@@ -92,7 +118,9 @@
         >
           Réinitialiser
         </button>
-        <span aria-live="polite"><app-status-badge [status]="exampleStatus()" /></span>
+        <span aria-live="polite"
+          ><app-status-badge [status]="exampleStatus()"
+        /></span>
       </div>
     </div>
   </section>
