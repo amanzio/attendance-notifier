@@ -1,0 +1,125 @@
+@if (!connected()) {
+  <h1>Connexion</h1>
+  <form
+    (submit)="
+      $event.preventDefault();
+      login(email.value, password.value);
+      password.value = ''
+    "
+  >
+    <label class="field"
+      >Adresse e-mail<input
+        #email
+        type="email"
+        autocomplete="username"
+        required
+    /></label>
+    <label class="field"
+      >Mot de passe<input
+        #password
+        type="password"
+        autocomplete="current-password"
+        required
+    /></label>
+    <p role="status">{{ message() }}</p>
+    <button class="button" [disabled]="busy()">Se connecter</button>
+  </form>
+} @else {
+  <button
+    class="button button--secondary"
+    [disabled]="busy()"
+    (click)="logout()"
+  >
+    Se déconnecter
+  </button>
+  <section id="agenda">
+    <h1>Mon horaire</h1>
+    <div class="actions">
+      <button
+        class="button button--secondary"
+        [disabled]="busy()"
+        (click)="move(-7)"
+      >
+        ← Précédente
+      </button>
+      <strong>Semaine du {{ start() | date: 'dd/MM/yyyy' }}</strong>
+      <button
+        class="button button--secondary"
+        [disabled]="busy()"
+        (click)="move(7)"
+      >
+        Suivante →
+      </button>
+    </div>
+    <p role="status">{{ busy() ? 'Chargement…' : message() }}</p>
+    @for (course of courses(); track course.id) {
+      <article class="card">
+        <strong
+          >{{ course.starts_at | date: 'dd/MM · HH:mm' }} –
+          {{ course.ends_at | date: 'dd/MM · HH:mm' }}</strong
+        >
+        <h2>{{ course.title }}</h2>
+        {{ course.trainer.first_name }} {{ course.trainer.last_name }} ·
+        {{ course.mode === 'remote' ? 'Distanciel' : 'Présentiel' }}
+        {{ course.location }}
+        @if (course.status === 'cancelled') {
+          <p><strong>Séance annulée</strong></p>
+        } @else {
+          <p>
+            {{
+              course.on_site_required ? 'Présentiel obligatoire · ' : ''
+            }}Déclaration avant le
+            {{
+              course.declaration_deadline || course.starts_at
+                | date: 'dd/MM/yyyy à HH:mm'
+            }}
+          </p>
+          @if (trainer()) {
+            <form
+              class="actions"
+              (submit)="
+                $event.preventDefault();
+                save(course, deadline.value, required.checked)
+              "
+            >
+              <label class="field"
+                >Échéance locale<input
+                  #deadline
+                  type="datetime-local"
+                  [max]="course.starts_at | date: dateFormat"
+                  [value]="
+                    (course.declaration_deadline | date: dateFormat) || ''
+                  "
+              /></label>
+              <label
+                ><input
+                  #required
+                  type="checkbox"
+                  [checked]="course.on_site_required"
+                  [disabled]="course.mode === 'remote'"
+                />
+                Présentiel obligatoire</label
+              >
+              <button class="button" [disabled]="busy()">Enregistrer</button>
+              <button
+                type="button"
+                class="button button--secondary cancel"
+                [disabled]="busy()"
+                (click)="cancel(course)"
+              >
+                Annuler la séance
+              </button>
+            </form>
+          }
+        }
+      </article>
+    } @empty {
+      @if (!busy() && !message()) {
+        <p>Aucune séance cette semaine.</p>
+      }
+    }
+    @if (next() !== null) {
+      <button class="button" (click)="load(next()!)">Afficher la suite</button>
+    }
+  </section>
+}
