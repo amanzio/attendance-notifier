@@ -1,0 +1,38 @@
+
+// ========================================
+// ATTANDANCE-NOTIFER — DESIGN TOKENS
+// ========================================
+
+// Couleurs principales
+$color-primary: #6A4DFF;
+$color-primary-hover: #5638E8;
+
+// Couleurs fonctionnelles
+$color-success: #22C55E;
+$color-info: #3B82F6;
+$color-danger: #EF4444;
+$color-warning: #D97706;
+
+// Typographie
+$font-heading: 'Merriweather', Georgia, serif;
+$font-body: 'Inter', system-ui, sans-serif;
+
+// Espacements
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-2xl: 48px;
+
+// Rayons
+$radius-sm: 6px;
+$radius-md: 12px;
+$radius-lg: 18px;
+$radius-full: 999px;
+
+// Ombres
+$shadow-card: 0 4px 16px rgba(20, 20, 40, 0.06);
+
+// Transitions
+$transition-base: 180ms ease-in-out;

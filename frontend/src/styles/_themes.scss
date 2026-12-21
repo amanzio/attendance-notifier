@@ -1,0 +1,53 @@
+
+@use './tokens' as tokens;
+
+// ========================================
+// THÈME CLAIR
+// ========================================
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-background: #F8F7FC;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #F1EFF8;
+
+  --color-text: #242236;
+  --color-text-secondary: #77758A;
+
+  --color-border: #E8E5F0;
+
+  --color-primary: #{tokens.$color-primary};
+  --color-success: #{tokens.$color-success};
+  --color-info: #{tokens.$color-info};
+  --color-danger: #{tokens.$color-danger};
+  --color-warning: #{tokens.$color-warning};
+
+  --shadow-card: 0 4px 16px rgba(20, 20, 40, 0.06);
+}
+
+// ========================================
+// THÈME SOMBRE
+// ========================================
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #171622;
+  --color-surface: #211F30;
+  --color-surface-secondary: #2C293D;
+
+  --color-text: #F4F2FC;
+  --color-text-secondary: #AAA6BE;
+
+  --color-border: #3A364C;
+
+  --color-primary: #9B87FF;
+  --color-success: #4ADE80;
+  --color-info: #60A5FA;
+  --color-danger: #F87171;
+  --color-warning: #FBBF24;
+
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
